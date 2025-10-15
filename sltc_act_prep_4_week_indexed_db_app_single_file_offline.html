@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SLTC ACT Prep – 4‑Week Program</title>
+  <style>
+    /* Brand-driven palette (uses logo gradient colors) */
+    :root{
+      --logo-a:#6aa6ff;   /* from logo inner ring */
+      --logo-b:#9ef0ff;   /* from logo outer glow */
+      --bg: #071123;      /* darkened blend of logo blues */
+      --bg-2:#060a18;
+      --card:#0b1734;
+      --ink:#eef5ff;
+      --muted:#b9c9f2;
+      --accent: var(--logo-a);
+      --accent-2: var(--logo-b);
+      --pass:#19c37d;
+      --fail:#ff5a5f;
+      --warning:#ffc857;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg-2));color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Roboto,Helvetica,Arial}
+    header{position:sticky;top:0;z-index:10;background:rgba(7,17,35,.9);backdrop-filter:saturate(120%) blur(8px);border-bottom:1px solid rgba(106,166,255,.25)}
+    .wrap{max-width:1200px;margin:0 auto;padding:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:40px;height:40px;border-radius:12px;background:radial-gradient(circle at 30% 30%, var(--accent-2), var(--accent));box-shadow:0 6px 24px rgba(106,166,255,.35)}
+    h1{font-size:22px;margin:0}
+    main{padding:24px 0}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}
+    @media (max-width:1080px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid rgba(106,166,255,.2);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden}
+    .card h2,.card h3{margin:0 0 10px}
+    .card-head{padding:18px 20px;border-bottom:1px solid rgba(106,166,255,.18);background:linear-gradient(180deg,#0e1e45,#0b1734)}
+    .card-body{padding:18px 20px}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:#0c183a;border:1px solid rgba(106,166,255,.25);color:var(--muted);font-size:12px}
+    .controls{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}
+    button, select, input[type="text"], input[type="password"]{appearance:none;border:1px solid rgba(106,166,255,.35);background:#0b1633;color:var(--ink);padding:10px 14px;border-radius:12px;cursor:pointer}
+    input[type="text"], input[type="password"]{cursor:text}
+    button.primary{background:linear-gradient(180deg,var(--accent),#3c79ff);border:0;color:#fff;box-shadow:0 8px 24px rgba(60,121,255,.35)}
+    button.ghost{background:transparent}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    .mono{font-family:ui-monospace, Menlo, Consolas, monospace}
+    .muted{color:var(--muted)}
+    .timer{font-weight:700;letter-spacing:.4px}
+    .q-wrap{display:flex;flex-direction:column;gap:16px}
+    .q{padding:18px;border:1px solid rgba(106,166,255,.2);border-radius:14px;background:#0c183a}
+    .q h4{margin:0 0 8px}
+    .choices{display:grid;gap:8px}
+    .choice{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid rgba(106,166,255,.25);border-radius:10px;background:#0a142e}
+    .choice input{margin-top:3px}
+    .progress{height:8px;border-radius:999px;background:#09122a;border:1px solid rgba(106,166,255,.25);overflow:hidden}
+    .progress > div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0}
+    .footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+    .bubble{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1px solid rgba(106,166,255,.35);background:#0a142e;font-weight:700}
+    .result{padding:14px;border-radius:12px;border:1px solid #26356d}
+    .result.pass{background:rgba(25,195,125,.12);border-color:rgba(25,195,125,.45)}
+    .result.fail{background:rgba(255,90,95,.12);border-color:rgba(255,90,95,.45)}
+    .hint{font-size:13px;color:var(--muted)}
+    .page{font-variant-numeric:tabular-nums}
+    .toast{position:fixed;right:16px;bottom:16px;background:#0e1631;border:1px solid rgba(106,166,255,.35);color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.4);opacity:0;transform:translateY(8px);transition:.3s}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .upload{display:flex;gap:8px;align-items:center}
+    .tag{font-size:12px;padding:4px 8px;border:1px solid rgba(106,166,255,.35);border-radius:999px;color:var(--muted)}
+
+    /* Auth & Admin/Instructor UI */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50}
+    .modal.show{display:flex}
+    .sheet{width:min(900px,92vw);background:var(--card);border:1px solid rgba(106,166,255,.25);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.4);overflow:hidden}
+    .sheet .head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(106,166,255,.2);background:linear-gradient(180deg,#102554,#0b1734)}
+    .sheet .body{padding:16px}
+    .row{display:flex;gap:10px}
+    .row > *{flex:1}
+    .right-controls{margin-left:auto;display:flex;align-items:center;gap:8px}
+    table{width:100%;border-collapse:collapse}
+    th,td{border-bottom:1px solid rgba(106,166,255,.2);padding:8px;text-align:left}
+    .pill-role{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(106,166,255,.35)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap" style="display:flex;align-items:center;gap:16px;justify-content:space-between">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>SLTC — ACT 4‑Week Prep</h1>
+          <div class="muted" style="font-size:13px">Offline app • IndexedDB • Pass: <b>70%</b></div>
+        </div>
+      </div>
+      <div class="right-controls">
+        <span class="tag" id="userTag">Not signed in</span>
+        <button id="loginBtn">Log in</button>
+        <button id="logoutBtn" class="ghost" style="display:none">Log out</button>
+        <button id="dashboardBtn" class="ghost" style="display:none">Dashboard</button>
+        <button id="manageUsersBtn" class="ghost" style="display:none">Manage Users</button>
+        <button id="resultsBtn" class="ghost" style="display:none">View Results</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <section class="card">
+        <div class="card-head">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+            <div>
+              <h2 id="weekTitle">Week 1 – Foundations & Diagnostic</h2>
+              <div class="muted" id="weekSub">Get familiar with ACT format, timing, and question types.</div>
+            </div>
+            <div class="pill"><span class="timer" id="timer">45:00</span> timed</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="controls">
+            <label>
+              <select id="weekSelect" title="Choose a week">
+                <option value="1">Week 1 – Foundations & Diagnostic</option>
+                <option value="2">Week 2 – Strategy & Skill Building</option>
+                <option value="3">Week 3 – Application & Timed Practice</option>
+                <option value="4">Week 4 – Final Prep & Confidence Boost</option>
+              </select>
+            </label>
+            <label>
+              <select id="subjectSelect" title="Timing presets">
+                <option value="default">Timing: Week default</option>
+                <option value="english">Timing: English (45m)</option>
+                <option value="math">Timing: Math (60m)</option>
+                <option value="reading">Timing: Reading (35m)</option>
+                <option value="science">Timing: Science (35m)</option>
+                <option value="full_exam">Full Practice Exam (175m)</option>
+              </select>
+            </label>
+            <button class="primary" id="startBtn">Start Section</button>
+            <button class="ghost" id="resumeBtn">Resume</button>
+            <button class="ghost" id="resetBtn">Reset Week</button>
+          </div>
+
+          <div style="margin:12px 0">
+            <div class="progress" aria-label="Progress"><div id="progressBar"></div></div>
+            <div class="footer">
+              <div class="muted">Question <span class="page" id="pageNo">0</span> / <span class="page" id="pageTotal">25</span></div>
+              <div class="muted">Saved: <span id="saveState" class="tag">—</span></div>
+            </div>
+          </div>
+
+          <div id="questionRegion" class="q-wrap" aria-live="polite"></div>
+
+          <div class="footer">
+            <div class="controls">
+              <button id="prevBtn">◀ Prev</button>
+              <button id="nextBtn">Next ▶</button>
+            </div>
+            <div class="controls">
+              <button id="submitBtn" class="primary">Submit Week for Grading</button>
+              <button id="exportCsvBtn">Export CSV</button>
+              <button id="exportPdfBtn">Export PDF</button>
+            </div>
+          </div>
+
+          <div id="resultRegion" style="margin-top:16px"></div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div class="card-head"><h3>Course Overview</h3></div>
+        <div class="card-body">
+          <ol>
+            <li><b>Week 1 – Foundations & Diagnostic</b><br><span class="muted">ACT format, timing, question types</span></li>
+            <li><b>Week 2 – Strategy & Skill Building</b><br><span class="muted">Reading strategies, algebra, grammar mastery</span></li>
+            <li><b>Week 3 – Application & Timed Practice</b><br><span class="muted">Apply skills under time, pacing</span></li>
+            <li><b>Week 4 – Final Prep & Confidence Boost</b><br><span class="muted">Full practice test + success plan</span></li>
+          </ol>
+
+          <hr style="border-color:rgba(106,166,255,.25)" />
+
+          <div class="upload">
+            <input type="file" id="upload" />
+            <button id="saveFileBtn">Save to IndexedDB</button>
+          </div>
+          <div class="hint">Large local files (e.g., supplemental passages) are stored in your browser via <span class="mono">IndexedDB</span>. No internet or server needed.</div>
+
+          <div style="margin-top:14px">
+            <span class="tag">Auto‑save progress</span>
+            <span class="tag">Answer bubbles A–E</span>
+            <span class="tag">Page numbers</span>
+            <span class="tag">70% = Pass</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">Saved</div>
+
+  <!-- Auth Modal -->
+  <div class="modal" id="authModal" aria-modal="true" role="dialog">
+    <div class="sheet">
+      <div class="head">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="logo" style="width:28px;height:28px"></div>
+          <b id="authTitle">Sign in</b>
+        </div>
+        <button id="closeAuth" class="ghost">✕</button>
+      </div>
+      <div class="body">
+        <div class="row">
+          <input id="authUser" type="text" placeholder="Username" autocomplete="username" />
+          <input id="authPass" type="password" placeholder="Password" autocomplete="current-password" />
+        </div>
+        <div class="row" style="margin-top:10px">
+          <select id="authRole">
+            <option value="student">Student</option>
+            <option value="instructor">Instructor</option>
+            <option value="admin">Admin</option>
+          </select>
+          <button id="toggleMode" class="ghost" style="display:none">Need an account? Sign up</button>
+          <button id="requestAccess" class="ghost">Request access</button>
+        </div>
+        <div class="controls" style="justify-content:flex-end">
+          <button id="authSubmit" class="primary">Sign in</button>
+        </div>
+        <div class="hint">Sign‑up is <b>admin‑only</b>. Students/instructors can request access. This is a local, offline login stored in your browser.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Users (Admin) -->
+  <div class="modal" id="usersModal" aria-modal="true" role="dialog">
+    <div class="sheet">
+      <div class="head">
+        <b>Manage Users</b>
+        <button id="closeUsers" class="ghost">✕</button>
+      </div>
+      <div class="body">
+        <div class="row">
+          <input id="newUserName" type="text" placeholder="Username" />
+          <input id="newUserPass" type="password" placeholder="Password" />
+          <select id="newUserRole">
+            <option value="student">Student</option>
+            <option value="instructor">Instructor</option>
+            <option value="admin">Admin</option>
+          </select>
+          <button id="createUserBtn" class="primary">Create</button>
+        </div>
+        <div class="hint" style="margin:8px 0">Passwords are stored as SHA‑256 hashes in your local browser (demo only).</div>
+        <h4 style="margin:8px 0">Users</h4>
+        <table id="usersTable" style="margin-top:6px">
+          <thead><tr><th>User</th><th>Role</th><th>Created</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <h4 style="margin:14px 0 6px">Pending Access Requests</h4>
+        <table id="requestsTable">
+          <thead><tr><th>Requested By</th><th>Role</th><th>Note</th><th>Created</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Viewer (Instructor/Admin) -->
+  <div class="modal" id="resultsModal" aria-modal="true" role="dialog">
+    <div class="sheet">
+      <div class="head">
+        <b>Results Viewer</b>
+        <button id="closeResults" class="ghost">✕</button>
+      </div>
+      <div class="body">
+        <div class="row">
+          <select id="filterUser"></select>
+          <select id="filterWeek">
+            <option value="all">All weeks</option>
+            <option value="1">Week 1</option>
+            <option value="2">Week 2</option>
+            <option value="3">Week 3</option>
+            <option value="4">Week 4</option>
+          </select>
+          <button id="refreshResults">Refresh</button>
+        </div>
+        <table id="resultsTable" style="margin-top:10px">
+          <thead><tr><th>User</th><th>Week</th><th>Answered</th><th>Timer Left</th><th>Updated</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Role Dashboards -->
+  <div class="modal" id="dashboardModal" aria-modal="true" role="dialog">
+    <div class="sheet">
+      <div class="head">
+        <b id="dashTitle">Dashboard</b>
+        <button id="closeDash" class="ghost">✕</button>
+      </div>
+      <div class="body" id="dashBody"></div>
+    </div>
+  </div>
+
+  <script>
+    /********************
+     * IndexedDB Helpers *
+     ********************/
+    const DB_NAME = 'sltc_act_prep_v1';
+    const DB_VERSION = 4; // bumped for requests & dashboards
+    const PASS_THRESHOLD = 0.70; // 70%
+    const SUBJECT_TIMES = { default:null, english:45, math:60, reading:35, science:35, full_exam:175 }; // minutes
+
+    let db;
+    function openDB(){
+      return new Promise((resolve,reject)=>{
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e)=>{
+          const db = e.target.result;
+          if(!db.objectStoreNames.contains('progress')){
+            const store = db.createObjectStore('progress',{keyPath:'id'});
+            store.createIndex('byUserWeek',['user','week']);
+          } else {
+            const store = e.target.transaction.objectStore('progress');
+            if(!store.indexNames.contains('byUserWeek')) store.createIndex('byUserWeek',['user','week']);
+          }
+          if(!db.objectStoreNames.contains('files')){
+            db.createObjectStore('files',{keyPath:'name'});
+          }
+          if(!db.objectStoreNames.contains('users')){
+            db.createObjectStore('users',{keyPath:'username'});
+          }
+          if(!db.objectStoreNames.contains('session')){
+            db.createObjectStore('session',{keyPath:'k'});
+          }
+          if(!db.objectStoreNames.contains('requests')){
+            db.createObjectStore('requests',{keyPath:'id'});
+          }
+        };
+        req.onsuccess = ()=>{db=req.result; resolve(db)};
+        req.onerror = ()=>reject(req.error);
+      });
+    }
+    function idbPut(store, value){
+      return new Promise((resolve,reject)=>{
+        const tx = db.transaction(store,'readwrite');
+        tx.oncomplete=()=>resolve(true);
+        tx.onerror=()=>reject(tx.error);
+        tx.objectStore(store).put(value);
+      });
+    }
+    function idbGet(store, key){
+      return new Promise((resolve,reject)=>{
+        const tx = db.transaction(store,'readonly');
+        const req = tx.objectStore(store).get(key);
+        req.onsuccess = ()=>resolve(req.result);
+        req.onerror = ()=>reject(req.error);
+      });
+    }
+    function idbAll(store){
+      return new Promise((resolve,reject)=>{
+        const tx = db.transaction(store,'readonly');
+        const req = tx.objectStore(store).getAll();
+        req.onsuccess=()=>resolve(req.result||[]);
+        req.onerror=()=>reject(req.error);
+      });
+    }
+
+    /*********************
+     * Auth (offline)    *
+     *********************/
+    const auth = { user:null };
+    async function sha256(text){
+      const enc = new TextEncoder();
+      const buf = await crypto.subtle.digest('SHA-256', enc.encode(text));
+      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+    async function ensureSeedUsers(){
+      const users = await idbAll('users');
+      if(users.length===0){
+        await idbPut('users',{username:'admin', role:'admin', pass:await sha256('admin123'), createdAt:Date.now(), disabled:false});
+        await idbPut('users',{username:'instructor', role:'instructor', pass:await sha256('teach123'), createdAt:Date.now(), disabled:false});
+        await idbPut('users',{username:'student', role:'student', pass:await sha256('test123'), createdAt:Date.now(), disabled:false});
+      }
+    }
+    async function getSession(){ return await idbGet('session','current'); }
+    async function setSession(user){ await idbPut('session',{k:'current', user}); }
+
+    function requireRole(minRole){
+      const order = {student:1, instructor:2, admin:3};
+      return order[(auth.user?.role)||'student'] >= order[minRole];
+    }
+
+    function updateUserTag(){
+      const tag = document.getElementById('userTag');
+      if(auth.user){ tag.textContent = `${auth.user.username} — ${auth.user.role}`; }
+      else { tag.textContent = 'Not signed in'; }
+      document.getElementById('loginBtn').style.display = auth.user? 'none':'inline-block';
+      document.getElementById('logoutBtn').style.display = auth.user? 'inline-block':'none';
+      document.getElementById('dashboardBtn').style.display = auth.user? 'inline-block':'none';
+      document.getElementById('manageUsersBtn').style.display = (auth.user && auth.user.role==='admin')? 'inline-block':'none';
+      document.getElementById('resultsBtn').style.display = (auth.user && (auth.user.role==='admin' || auth.user.role==='instructor'))? 'inline-block':'none';
+      // Sign up toggle visible only for Admin (while already signed in)
+      document.getElementById('toggleMode').style.display = (auth.user && auth.user.role==='admin')? 'inline-block':'none';
+    }
+
+    function showAuth(show=true){ document.getElementById('authModal').classList.toggle('show', show); }
+    function showUsers(show=true){ document.getElementById('usersModal').classList.toggle('show', show); }
+    function showResults(show=true){ document.getElementById('resultsModal').classList.toggle('show', show); }
+    function showDash(show=true){ document.getElementById('dashboardModal').classList.toggle('show', show); }
+
+    async function handleAuthSubmit(){
+      const mode = document.getElementById('authSubmit').dataset.mode || 'signin';
+      const username = document.getElementById('authUser').value.trim();
+      const role = document.getElementById('authRole').value;
+      const pass = document.getElementById('authPass').value;
+      if(!username || !pass){ toast('Enter username & password'); return; }
+      const passHash = await sha256(pass);
+      if(mode==='signup'){
+        if(!requireRole('admin')){ toast('Sign‑up is admin‑only'); return; }
+        const exists = await idbGet('users', username);
+        if(exists){ toast('User exists'); return; }
+        await idbPut('users',{username, role, pass:passHash, createdAt:Date.now(), disabled:false});
+        toast('Account created');
+      }
+      const u = await idbGet('users', username);
+      if(!u || u.pass!==passHash){ toast('Invalid credentials'); return; }
+      if(u.disabled){ toast('Account disabled'); return; }
+      auth.user = {username:u.username, role:u.role};
+      await setSession(auth.user);
+      showAuth(false); updateUserTag(); onAuthState();
+      toast(`Signed in as ${auth.user.username}`);
+    }
+
+    async function signOut(){ auth.user=null; await setSession(null); updateUserTag(); onAuthState(); }
+
+    // Access Requests (non-admin can create request)
+    async function createAccessRequest(){
+      const username = (document.getElementById('authUser').value||'').trim();
+      const role = document.getElementById('authRole').value||'student';
+      const note = prompt('Optional note for admin (e.g., class, school):')||'';
+      if(!username){ toast('Enter a username first'); return; }
+      const id = `${username}::${Date.now()}`;
+      await idbPut('requests',{id, username, role, note, status:'pending', createdAt:Date.now()});
+      toast('Request sent to admin');
+    }
+
+    /*********************
+     * Question Banks     *
+     *********************/
+    function makeChoiceList(options){
+      return options.map((t,i)=>({key:['A','B','C','D','E'][i], text:t}));
+    }
+
+    // Week 1 authored (25)
+    const week1Authored = [
+      {id:'W1E1',subject:'English',text:'Choose the best version: "Walking to the store, the rain soaked Maya."',choices:makeChoiceList(['Walking to the store, Maya was soaked by the rain.','Walking to the store, the rain soaked Maya.','While Maya was walking, and she got soaked.','Maya, walking to the store; the rain soaked.','Maya walking to the store the rain soaked her.']),correct:'A'},
+      {id:'W1E2',subject:'English',text:'Which transition best introduces a counterargument?',choices:makeChoiceList(['For example,','On the contrary,','Similarly,','As a result,','In addition,']),correct:'B'},
+      {id:'W1M1',subject:'Math',text:'If 3(x−2)=2(x+5), what is x?',choices:makeChoiceList(['16','11','-11','-16','1']),correct:'E'},
+      {id:'W1M2',subject:'Math',text:'The function f(x)=x^2−4x has its vertex at?',choices:makeChoiceList(['(0,0)','(2,−4)','(4,−4)','(−2,4)','(2,4)']),correct:'B'},
+      {id:'W1R1',subject:'Reading',passage:'Passage: "Despite early setbacks, the engineer insisted the design could be refined to meet safety standards."',text:'The engineer most likely believes that the design is',choices:makeChoiceList(['irreparably flawed','salvageable with improvements','already perfect','too expensive to revise','unsafe under any conditions']),correct:'B'},
+      {id:'W1S1',subject:'Science',passage:'A chemist increases temperature for a reaction. Reaction rate roughly doubles every 10°C.',text:'What happens when temperature rises 20°C?',choices:makeChoiceList(['Rate halves','No change','Rate doubles','Rate quadruples','Rate drops to zero']),correct:'D'},
+      {id:'W1E3',subject:'English',text:'Best placement of a nonessential clause about a scientist\'s discovery?',choices:makeChoiceList(['Use commas to set it off','Use a colon','Use no punctuation','Use a semicolon','Use an em dash only at end']),correct:'A'},
+      {id:'W1M3',subject:'Math',text:'Slope of line through (−2,3) and (4,−9)?',choices:makeChoiceList(['−2','2','−12/6','−2/3','−(12)/6 = −2']),correct:'A'},
+      {id:'W1R2',subject:'Reading',passage:'Passage: "The curator argues for rotating exhibits to keep the museum relevant."',text:'The curator assumes that rotating exhibits will',choices:makeChoiceList(['confuse regular visitors','reduce costs','maintain public interest','require fewer staff','violate standards']),correct:'C'},
+      {id:'W1S2',subject:'Science',passage:'Two seeds are grown: one with fertilizer, one without; all else constant. The fertilized plant is taller.',text:'The primary role of the unfertilized plant is to',choices:makeChoiceList(['be the experimental group','serve as the control','change two variables','eliminate bias','measure replication error']),correct:'B'},
+      {id:'W1E4',subject:'English',text:'Choose the most concise: "At 8 a.m. in the morning"',choices:makeChoiceList(['At 8 a.m.','At 8 in the morning','8 a.m. in the morning','In the morning at 8 a.m.','Morning 8 a.m.']),correct:'A'},
+      {id:'W1M4',subject:'Math',text:'If a triangle has sides 5,12,13 it is',choices:makeChoiceList(['isosceles','scalene and right','obtuse','equilateral','acute']),correct:'B'},
+      {id:'W1R3',subject:'Reading',passage:'Passage: "Although the device is affordable, its battery life is limited."',text:'Which statement reflects the author\'s view?',choices:makeChoiceList(['The device is too expensive.','Battery life is its only advantage.','Affordability is a strength, battery life a weakness.','Users shouldn\'t buy it.','It outperforms premium models.']),correct:'C'},
+      {id:'W1S3',subject:'Science',passage:'Bacteria are grown at pH 7 and pH 5. Growth is slower at pH 5.',text:'Conclusion?',choices:makeChoiceList(['Bacteria prefer acidic conditions','pH 7 is closer to optimal','Data are inconclusive','Acid kills all bacteria','Temperature caused the difference']),correct:'B'},
+      {id:'W1E5',subject:'English',text:'Correct subject‑verb agreement: "The data ___ convincing."',choices:makeChoiceList(['is','are','has been','were','be']),correct:'B'},
+      {id:'W1M5',subject:'Math',text:'Solve: |2x−3|=5',choices:makeChoiceList(['x=4 or x=−1','x=1 or x=−4','x=−1 only','x=4 only','no solution']),correct:'A'},
+      {id:'W1R4',subject:'Reading',passage:'Passage: "Many claim more homework improves learning; however, studies show diminishing returns after a threshold."',text:'The author most likely advocates',choices:makeChoiceList(['no homework','unlimited homework','balanced amounts of homework','student‑chosen homework only','weekend‑only homework']),correct:'C'},
+      {id:'W1S4',subject:'Science',passage:'Mass vs. volume data show linear relation through origin for a liquid.',text:'The slope of the line represents',choices:makeChoiceList(['density','mass','volume','temperature','pressure']),correct:'A'},
+      {id:'W1E6',subject:'English',text:'Best use of a colon?',choices:makeChoiceList(['After a complete sentence to introduce a list','Between subject and verb','Before a dependent clause','To join two fragments','To replace a comma splice']),correct:'A'},
+      {id:'W1M6',subject:'Math',text:'If (x−3)(x+3)=0, solutions are',choices:makeChoiceList(['x=−3 or 3','x=3 only','x=−3 only','x=0 only','no real solutions']),correct:'A'},
+      {id:'W1R5',subject:'Reading',passage:'Passage: "The mayor promises better transit but offers no funding details."',text:'Which criticism is most justified?',choices:makeChoiceList(['The mayor opposes transit','The plan lacks specifics','Transit is unnecessary','Costs are too high','The plan is illegal']),correct:'B'},
+      {id:'W1S5',subject:'Science',passage:'An enzyme shows peak activity at 37°C; activity falls at 60°C.',text:'Best explanation for the drop at 60°C?',choices:makeChoiceList(['Activation energy decreases','Enzyme denatures','Substrates increase','pH becomes neutral','Inhibitors are added']),correct:'B'},
+      {id:'W1M7',subject:'Math',text:'Median of 2, 5, 7, 9, 14?',choices:makeChoiceList(['5','7','9','6','8']),correct:'B'},
+      {id:'W1E7',subject:'English',text:'Choose the correct pronoun: "Between you and ___, this is a secret."',choices:makeChoiceList(['I','me','myself','we','us']),correct:'B'},
+      {id:'W1R6',subject:'Reading',passage:'Passage: "Because volunteers staffed the clinic, operating costs fell by 30%."',text:'Which inference is best supported?',choices:makeChoiceList(['Volunteers required high salaries','Staffing levels fell','Labor costs decreased','Clinic closed','Patients decreased']),correct:'C'}
+    ];
+    week1Authored.push({id:'W1Bonus',subject:'English',text:'Choose the best placement for a dash: The solution—a simple algorithm—reduced errors.',choices:makeChoiceList(['Correct as written','Remove both dashes','Replace dashes with commas','Replace dashes with parentheses','Remove the second dash only']),correct:'A'});
+
+    // Helper constructors for authored Weeks 2–4
+    function E(id,text,choices,correct){return {id,subject:'English',text,choices:makeChoiceList(choices),correct};}
+    function M(id,text,choices,correct){return {id,subject:'Math',text,choices:makeChoiceList(choices),correct};}
+    function R(id,passage,text,choices,correct){return {id,subject:'Reading',passage,text,choices:makeChoiceList(choices),correct};}
+    function S(id,passage,text,choices,correct){return {id,subject:'Science',passage,text,choices:makeChoiceList(choices),correct};}
+
+    function week2Authored(){ const a=[];
+      // English (8)
+      a.push(E('W2E1','Choose the most concise: "The reason why is because"',["Because","The reason is","Due to","Since because","Owing to"],'A'));
+      a.push(E('W2E2','Comma usage for nonessential phrase',["The car which is red is fast","The car, which is red, is fast","The car which is red, is fast","The car, which is red is fast","No change"],'B'));
+      a.push(E('W2E3','Best transition for contrast',["However","For example","In addition","Similarly","Furthermore"],'A'));
+      a.push(E('W2E4','Pronoun case: "between you and ___"',["I","me","myself","we","us"],'B'));
+      a.push(E('W2E5','Fix the dangling modifier: "While driving to work, the rain drenched Mia."',["While Mia was driving to work, she was drenched by rain.","Driving to work, rain drenched Mia.","Driving to work; Mia got drenched.","As Mia driving work, rain drenched.","No change"],'A'));
+      a.push(E('W2E6','Verb tense sequence correct? "He said he ___ finished."',["has","have","had","is","was"],'C'));
+      a.push(E('W2E7','Apostrophe: plural possessive of "teacher"',["teacher's","teachers'","teachers's","teachers","teacher s'"],'B'));
+      a.push(E('W2E8','Colon usage',["We brought: snacks, water, and maps.","We brought the following: snacks, water, and maps.","We brought, snacks: water and maps.","We brought snacks: and water.","No colon is ever allowed"],'B'));
+      // Math (7)
+      a.push(M('W2M1','Solve: 4x−7=3x+11',["18","-18","-4","4","0"],'A'));
+      a.push(M('W2M2','If f(x)=2x^2−8x, vertex?',["(2,-8)","(2,-4)","(4,-8)","(4,8)","(0,0)"],'B'));
+      a.push(M('W2M3','Slope of line through (1,5) and (5,1)',["-1","1","-2","2","4"],'A'));
+      a.push(M('W2M4','|x−3|=9 Solutions?',["x=12 or x=-6","x=6 only","x=-12 only","no solution","x=9 or x=3"],'A'));
+      a.push(M('W2M5','Right triangle legs 9 and 12; hypotenuse?',["15","21","7","√39","√81"],'A'));
+      a.push(M('W2M6','Solve 3(x+2)=2(x+9)',["x=12","x=3","x=−3","x=0","x=6"],'B'));
+      a.push(M('W2M7','Median of 4, 6, 7, 11, 20',["6","7","9","10","8"],'B'));
+      // Reading (5)
+      a.push(R('W2R1','Passage: "Although initial profits dipped, the startup invested in research to secure future growth."','The author suggests the company is',["short-sighted","focused on long-term gains","abandoning research","already profitable","against innovation"],'B'));
+      a.push(R('W2R2','Passage: "The historian questions the accuracy of the diaries but values their vivid details."','The diaries are considered',["useless","objective","biased yet informative","fraudulent","statistically valid"],'C'));
+      a.push(R('W2R3','Passage: "Public transit expansions can reduce congestion if paired with affordable fares."','The condition mentioned is',["weather","fare pricing","bus color","population size","driver age"],'B'));
+      a.push(R('W2R4','Passage: "The gardener staggered planting times to ensure blooms all summer."','Goal of staggering is to',["save seeds","extend blooming period","reduce water use","avoid pests","increase shade"],'B'));
+      a.push(R('W2R5','Passage: "Despite criticism, the artist maintained the piece challenged viewers to rethink norms."','The artist\'s stance is',["defensive and apologetic","confident in the work\'s purpose","uncertain about meaning","focused only on sales","indifferent"],'B'));
+      // Science (5)
+      a.push(S('W2S1','Two identical plants receive different amounts of water; other factors constant. Plant with more water grows taller.','Primary conclusion?',["Water is irrelevant","Water availability influences growth","Fertilizer caused growth","Light caused growth","Results are impossible"],'B'));
+      a.push(S('W2S2','Enzyme activity peaks at pH 7, drops at pH 3.','Best explanation for pH 3 drop',["denaturation at extreme pH","substrates vanish","temperature too high","measurement error only","enzyme duplicates"],'A'));
+      a.push(S('W2S3','Bacteria colony doubles every hour. Starting with 200. After 3 hours?',["200","400","800","1600","2400"],'D'));
+      a.push(S('W2S4','Increasing substrate concentration increases rate until plateau. Plateau likely due to',["enzyme saturation","enzyme creation","no more product","pH neutrality","negative mass"],'A'));
+      a.push(S('W2S5','Experiment: add fertilizer to Group A, none to B; same light. A grows faster. The role of B is',["experimental","control","placebo","confounder","replicate"],'B'));
+      return a; }
+
+    function week3Authored(){ const a=[];
+      // English (8)
+      a.push(E('W3E1','Replace wordy phrase: "in the event that"',["if","due to","because of","in order to","for the purpose of"],'A'));
+      a.push(E('W3E2','Parallelism: "to learn, practicing, and improvement"',["to learn, to practice, and to improve","to learning, to practice, and to improvement","learning, practicing, and improve","to learn, practicing, and improve","learn, practicing, improve"],'A'));
+      a.push(E('W3E3','Semicolon correct use',["Join two related independent clauses","Before a list after a verb","Between subject and verb","To fix all commas","Between adjective and noun"],'A'));
+      a.push(E('W3E4','Pronoun agreement: "Each of the players forgot ___ jersey."',["their","his or her","they","its","them"],'B'));
+      a.push(E('W3E5','Best transition to show cause',["Therefore","However","Meanwhile","Similarly","Moreover"],'A'));
+      a.push(E('W3E6','Dangling modifier fix: "While reading the book, the phone rang."',["While I was reading the book, the phone rang.","Reading the book, the phone rang.","While reading the book; the phone rang.","While read the book, the phone rang.","No change"],'A'));
+      a.push(E('W3E7','Comma splice fix',["Use a period or semicolon","Add another comma","Delete the comma","Change nouns","No change"],'A'));
+      a.push(E('W3E8','Hyphen use: choose correct compound modifier',["a well-known author","a well known author","an well-known author","a well, known author","author well-known"],'A'));
+      // Math (7)
+      a.push(M('W3M1','If 5x+2=3x+18, x=',["8","16","-8","10","-16"],'A'));
+      a.push(M('W3M2','Quadratic x^2−6x+9=0, roots?',["x=3","x=−3","x=0","x=±3","no real roots"],'A'));
+      a.push(M('W3M3','Distance between (−1,2) and (3,−2)',["4","8","√32","4√2","2√8"],'D'));
+      a.push(M('W3M4','Simplify (x^3)(x^2)',["x^5","x^6","x^3","x^2","x"],'A'));
+      a.push(M('W3M5','If a∥b and a transversal gives angles 120° and x°, x=',["60","120","30","90","45"],'A'));
+      a.push(M('W3M6','Solve 2(x−4)=−6',["x=1","x=−1","x=4","x=−4","x=7"],'B'));
+      a.push(M('W3M7','Mean of 5, 8, 9, 10',["8","8.5","9","7","10"],'B'));
+      // Reading (5)
+      a.push(R('W3R1','Passage: "Critics argue the policy saves money but shifts costs to future generations."','Main criticism is',["policy is illegal","benefits are immediate","costs are deferred","savings are small","support is unanimous"],'C'));
+      a.push(R('W3R2','Passage: "The chef blends traditional flavors with modern techniques to surprise diners."','Chef\'s goal is to',["reduce costs","avoid change","create novelty that respects tradition","copy competitors","eliminate flavor"],'C'));
+      a.push(R('W3R3','Passage: "Though the telescope is compact, its optics rival larger models."','Implied meaning',["compactness weakens performance","optics are poor","performance is strong despite size","size is most important","price is highest"],'C'));
+      a.push(R('W3R4','Passage: "Volunteers recorded bird songs at dawn to track migration timing."','Method suggests researchers value',["random times","quiet conditions","night activity","no data","automation"],'B'));
+      a.push(R('W3R5','Passage: "The director cut scenes to improve pacing while preserving character arcs."','Primary aim',["longer runtime","fewer characters","better rhythm without losing story","add violence","increase budget"],'C'));
+      // Science (5)
+      a.push(S('W3S1','Increasing temperature typically increases reaction rate until enzymes denature.','If temperature exceeds optimum, rate will',["increase forever","drop after a point","not change","instantly stop at 0°C","reverse reaction"],'B'));
+      a.push(S('W3S2','Plants in red light vs blue light: blue yields more growth.','Conclusion',["color irrelevant","blue more effective for growth","red best","light blocks photosynthesis","no light needed"],'B'));
+      a.push(S('W3S3','Graph shows linear increase of gas volume with temperature at constant pressure.','Relationship follows',["Boyle's law","Charles's law","Ohm's law","Hooke's law","No law"],'B'));
+      a.push(S('W3S4','A control group receives placebo pills.','Purpose of control',["increase variables","introduce bias","provide baseline comparison","speed reactions","confuse subjects"],'C'));
+      a.push(S('W3S5','Doubling enzyme concentration while substrate is excess will likely',["halve rate","double rate","no change","stop reaction","explode beaker"],'B'));
+      return a; }
+
+    function week4Authored(){ const a=[];
+      // English (8)
+      a.push(E('W4E1','Remove redundancy: "absolutely essential requirement"',["essential","absolute essential","very essential","requirement essential","keep as is"],'A'));
+      a.push(E('W4E2','Which sentence avoids a comma splice?',["I finished the draft, I submitted it.","I finished the draft; I submitted it.","I finished the draft, and submitted it.","Finished the draft, I submitted it.","I finished the draft, therefore I submitted it."],'B'));
+      a.push(E('W4E3','Best transition to add an example',["For instance","However","Therefore","Meanwhile","Nevertheless"],'A'));
+      a.push(E('W4E4','Pronoun clarity: replace vague "it"',["Replace with specific noun","Add more commas","Delete verb","Change tense","No change"],'A'));
+      a.push(E('W4E5','Parallel structure: "to research, analyzing, and to present"',["to research, to analyze, and to present","researching, analyzing, and present","to research, analyzing, and present","research, analyze, to present","to research, to analyzing, present"],'A'));
+      a.push(E('W4E6','Choose correct subject-verb: "Statistics ___ misleading."',["is","are","was","be","has"],'B'));
+      a.push(E('W4E7','Dash usage',["Use dashes to set off an emphatic aside","Replace all commas","Never use dashes","Use dash between subject and verb","Dash after preposition"],'A'));
+      a.push(E('W4E8','Best placement for modifiers',["Place near the word they modify","At sentence end","At sentence start","Between subject and verb","Anywhere"],'A'));
+      // Math (7)
+      a.push(M('W4M1','Solve: 7x−
